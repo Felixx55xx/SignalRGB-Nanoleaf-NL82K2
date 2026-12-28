@@ -16,14 +16,17 @@ Face the screen and trace the strip from the controller end. Set **First LED** t
 
 ## Compatibility and troubleshooting
 
-This build targets USB HID ID `37FA:8202` and checks for model `NL82K2`. It accepts reported counts of 51, 70 or 75 but always sends **70 zones**. The output does not automatically resize to match a cut strip. Other Nanoleaf models are unverified.
+This build targets USB HID ID `37FA:8202` and checks for model `NL82K2`. It reads the LED count the strip reports (1–255) and sends exactly that many zones. A 63-LED strip has been confirmed working; other counts should work but are unverified. Strips longer than 92 LEDs will have some neighbouring LEDs share a color, because the canvas perimeter has 92 positions. Other Nanoleaf models are unverified.
 
 - **Stuck on blue or no response?** Check USB, power and brightness. Quit other RGB controllers, then restart SignalRGB. Look for `[NL82K2]` in the device log.
-- **First 70-zone frame acknowledged** means the controller replied to the first color frame. Check the actual colors on the strip too.
+- **First N-zone frame acknowledged** (N is your strip's LED count) means the controller replied to the first color frame. Check the actual colors on the strip too.
+- **Stopped: Unexpected model or length** shows the model and count the strip reported. Include that line in any bug report.
 - **Stopped** means initialization or a frame failed. Correct the issue and restart SignalRGB. If reporting a problem, include the model, reported count, SignalRGB version and relevant log lines. Remove personal information first.
 - **To uninstall**, quit SignalRGB, remove Nanoleaf_v06.js, restore your previous plugin if needed and restart SignalRGB.
 
 ## Version history
+
+**Unreleased** — Sends as many zones as the strip reports instead of a fixed 70, and accepts any reported count from 1 to 255 (previously 51, 70 or 75 only). Fixes 63-LED strips stopping with "Unexpected model or length".
 
 **v0.6.0** — 70 zones around a 30 × 18 canvas, adjustable starting corner and direction, GRB output and four USB reports per frame. Updates are capped at 20 frames per second.
 
