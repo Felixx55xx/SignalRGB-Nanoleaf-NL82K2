@@ -84,14 +84,16 @@ function ask(cmd,data,length){
     throw Error("No valid reply for command "+cmd+" after "+parts.length+" report(s)");
 }
 export function Initialize(){
-    ready=false; confirmed=0; previous=""; lastSend=0;
+    ready=false; confirmed=0; previous=""; lastSend=0; zoneCount=70;
     log("v0.6.0 | GRB | ID 0 | 64 data bytes per report");
     try {
         var z=ask(3,[],2)[1], m=ask(12,[],7);
-        if(String.fromCharCode.apply(null,m.slice(1))!=="NL82K2" || [51,70,75].indexOf(z)<0)
-            throw Error("Unexpected model or length");
+        var model=String.fromCharCode.apply(null,m.slice(1));
+        if(model!=="NL82K2" || !(z>=1 && z<=255))
+            throw Error("Unexpected model or length (model='"+model+"', count="+z+")");
         if(ask(6,[],2)[1]!==1 || !ask(8,[],2)[1]) throw Error("Check strip power and brightness");
-        log("Reported "+z+" | Target 70 | Four reports per frame");
+        zoneCount=z;  // send exactly as many zones as the strip reports
+        log("Reported "+z+" | Sending "+zoneCount+" zones | "+Math.ceil((zoneCount*3+3)/64)+" reports per frame");
         ready=true;
     } catch(e){log("Stopped: "+e);}
 }
@@ -135,7 +137,7 @@ export function Render(){
         if(key===previous && Date.now()-lastSend<1000)return;
         ask(2,data,1);
         previous=key; lastSend=Date.now();
-        if(++confirmed===1)log("First 70-zone frame acknowledged");
+        if(++confirmed===1)log("First "+zoneCount+"-zone frame acknowledged");
     } catch(e){ready=false;log("Stopped: "+e);}
 }
 export function Shutdown(){ready=false;}
